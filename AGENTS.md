@@ -16,7 +16,7 @@ This fork adapts the upstream Digispark water-level sensor firmware to a Smartmi
 - Preserve the 43-byte UART packet, water-level byte 11, XOR checksum byte 42 and 9600 baud unless evidence supports a change.
 - Existing `SAMPLES_NUMBER=1000` truncates to 232 in the uint8_t CapacitiveSensor API. Make 232 explicit to preserve existing behavior.
 - Fix calibration error checking per sample, reject invalid calibration ranges and EEPROM values, use INPUT_PULLUP on P3. Avoid arithmetic overflow and division by zero.
-- Timeout (-2) is not uniquely proof of full water level; retain legacy behavior for initial compatibility only, document the risk and investigate with real measurements before changing full-detection policy. Do not claim dry-run protection until tested on hardware.
+- Timeout (-2) is not uniquely proof of full water level; retain the legacy full code only after three consecutive timeouts; document the remaining ambiguity and investigate with real measurements before further changes. Do not claim dry-run protection until tested on hardware.
 - Original EEPROM uses three 32-bit values at offsets 0, 4, 8. Keep format compatible where possible.
 - Original build reported 4076/6012 bytes flash and 130/512 bytes static RAM. Verify new AVR build and host tests; distinguish host tests from hardware tests.
 
@@ -24,3 +24,6 @@ This fork adapts the upstream Digispark water-level sensor firmware to a Smartmi
 Calibrate with fully assembled lower tank and drum, water just below sensor holes, then slowly fill via normal inlet using premeasured volumes. Do not overfill. Confirm display behavior, monotonic level, empty-tank stop, restart persistence and recovery from faults before final potting. Protect electronics from water, do not handle powered exposed circuitry. Repeat calibration after coating cures. Keep service loop accessible.
 
 Do not change wiring or calibrate on assumptions about the display variant. Record measured data and unresolved questions in the repository.
+
+## Tank removal / input protection
+Owner previously removed the powered upper assembly to wash/refill the tank. The upstream author's repair report associates this with failures. Do not assume the stock separation indication survives the modification. See `docs/electrode-protection.md` for a proposed series 1 kOhm TP resistor (not yet validated) and the safety limitations. Unplug before removing the upper assembly until hardware protection and behavior are qualified.

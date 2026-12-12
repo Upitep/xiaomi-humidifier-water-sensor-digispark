@@ -19,6 +19,7 @@ int32_t maximumReading = DEFAULT_MAX;
 int32_t previousReading = -1;
 bool calibrationRunning = false;
 bool calibrationFailed = false;
+TimeoutConfirmation fullConfirmation;
 
 CapacitiveSensor sensor(SENDER_PIN, SENSOR_PIN);
 SendOnlySoftwareSerial outSerial(1);
@@ -101,9 +102,10 @@ void loop() {
     }
 
     const int32_t raw = sensor.capacitiveSensorRaw(SAMPLE_COUNT);
+    const bool fullConfirmed = fullConfirmation.observe(raw);
 
     if (calibrationRunning) {
-        if (raw == TIMEOUT) {
+        if (raw == TIMEOUT && fullConfirmed) {
             int32_t candidateMaximum;
             if (calibratedMaximum(previousReading, minimumReading, candidateMaximum)) {
                 maximumReading = candidateMaximum;
@@ -112,14 +114,16 @@ void loop() {
             } else {
                 calibrationFailed = true;
             }
-        } else if (!validReading(raw)) {
+        } else if (raw != TIMEOUT && !validReading(raw)) {
             calibrationFailed = true;
         }
     }
 
-    const uint8_t value = calibrationFailed ? 0 :
+    const uint8_t value = (calibrationFailed || (raw == TIMEOUT && !fullConfirmed)) ? 0 :
         levelForReading(raw, minimumReading, maximumReading, calibrationRunning);
-    previousReading = validReading(raw) ? raw : -1;
+    // Keep the last finite sample across a burst of timeouts for calibration.
+    if (raw != TIMEOUT)
+        previousReading = validReading(raw) ? raw : -1;
     sendPacket(value);
 
 #ifdef DEBUG

@@ -8,12 +8,12 @@ Status: candidate firmware; not hardware-validated. The upstream implementation 
 - Require all 32 baseline samples to be nonnegative and valid. Do not save an incomplete baseline.
 - Guard arithmetic in the mapping and baseline sum; reject invalid calibration ranges. Require at least 50 raw counts between calibrated minimum and maximum, a conservative software guard based on the existing hysteresis, not a physical sensor specification.
 - When the new minimum exceeds the default maximum, choose a provisional valid maximum; do not write it to EEPROM.
-- Complete calibration only after a real valid preceding sample and a timeout with sufficient range. The initial accumulated sum is no longer treated as a sample.
+- Complete calibration only after a real valid preceding sample and three consecutive timeouts with sufficient range. The initial accumulated sum is no longer treated as a sample.
 - On failed calibration, send level 0 until power-cycle and preserve the previous EEPROM contents. This replaces the upstream 75 failure indication. The actual display/stop response is unverified.
 - Validate both EEPROM range and checksum. Invalid or absent EEPROM data falls back to upstream defaults (3000/9000); this is not a calibrated or guaranteed safe state.
 - P3 uses INPUT_PULLUP, in addition to any external pull-up. Preserve calibration loop wiring.
 - Preserve 43-byte UART frame, 9600 baud, byte 11 level and XOR checksum at byte 42. Preserve 12-byte EEPROM layout.
-- Keep upstream normal-operation timeout behavior (raw -2 -> 125) only for initial compatibility. A timeout does NOT uniquely identify a full tank. No reliable dry-run protection can be claimed from this firmware alone.
+- Keep the upstream normal-operation timeout code (raw -2 -> 125) for compatibility, but require three consecutive timeout readings. The first two send 0; a finite sample resets confirmation immediately. A timeout does NOT uniquely identify a full tank. No reliable dry-run protection can be claimed from this firmware alone.
 
 ## Build and test
 
@@ -27,9 +27,11 @@ Host tests (C++11 compiler):
 ```sh
 g++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -Isrc tests/level_logic_test.cpp -o /tmp/level_logic_test
 /tmp/level_logic_test
+g++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -Itests/fakes -Isrc src/main.cpp tests/firmware_test.cpp -o /tmp/firmware_test
+/tmp/firmware_test
 ```
 
-The CI workflow tests pure logic and compiles both firmware environments. It cannot verify the sensor, bootloader, wiring, display or motor protection.
+The CI workflow tests pure logic and simulates actual setup/loop against fake Arduino, sensor, UART and EEPROM interfaces, then compiles both firmware environments. Platform and library versions are pinned to the successful initial AVR build. It cannot verify the sensor, bootloader, wiring, display or motor protection.
 
 ## Diagnostic build
 
@@ -65,3 +67,5 @@ This firmware sends text on P1 instead of the binary humidifier protocol. Discon
 Do not deliberately cause shorts or disconnect powered electrodes. Sensor raw counts are not capacitance in nF. The prior multimeter readings (~1 nF empty, ~60 nF near full and apparent ~146 nF when water bridges probes) are only preliminary observations. The third reading can be affected by conductivity.
 
 Future work: characterize timeout frequency and the difference between physical empty and the minimum usable water level; decide whether a software-only discrimination is possible. Add filtering only after measuring noise and response latency.
+
+See [electrode protection and tank removal](electrode-protection.md) for the next hardware validation stage.

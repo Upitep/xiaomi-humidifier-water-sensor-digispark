@@ -12,6 +12,22 @@ constexpr int32_t MIN_SPAN = 50;
 constexpr int32_t DEFAULT_MIN = 3000;
 constexpr int32_t DEFAULT_MAX = 9000;
 constexpr int32_t TIMEOUT = -2;
+constexpr uint8_t FULL_CONFIRM_SAMPLES = 3;
+
+// A single timeout can be a transient during electrode contact changes.
+// This is debounce only: a persistent fault can still look like a full tank.
+struct TimeoutConfirmation {
+    uint8_t consecutive = 0;
+    bool observe(int32_t raw) {
+        if (raw != TIMEOUT) {
+            consecutive = 0;
+            return false;
+        }
+        if (consecutive < FULL_CONFIRM_SAMPLES)
+            ++consecutive;
+        return consecutive == FULL_CONFIRM_SAMPLES;
+    }
+};
 // Arithmetic bound, not a physical sensor limit. Keeps sum and mapping in int32_t.
 constexpr int32_t MAX_RAW = INT32_MAX / 120;
 

@@ -92,7 +92,22 @@ static void testChecksums() {
     assert(packetChecksum(packet) == (0xA0 ^ 0xFA ^ 125));
 }
 
+static void testTimeoutConfirmation() {
+    TimeoutConfirmation confirmation;
+    assert(!confirmation.observe(TIMEOUT));
+    assert(!confirmation.observe(TIMEOUT));
+    assert(!confirmation.observe(3000));
+    assert(!confirmation.observe(TIMEOUT));
+    assert(!confirmation.observe(TIMEOUT));
+    assert(confirmation.observe(TIMEOUT));
+    for (unsigned index = 0; index < 300; ++index)
+        assert(confirmation.observe(TIMEOUT));
+    assert(!confirmation.observe(-1));
+    assert(!confirmation.observe(TIMEOUT));
+}
+
 int main() {
+    testTimeoutConfirmation();
     testBaseline();
     testRange();
     testMapping();

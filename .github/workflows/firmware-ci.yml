@@ -23,6 +23,10 @@ jobs:
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -Isrc tests/level_logic_test.cpp -o /tmp/level_logic_test
           /tmp/level_logic_test
+      - name: Simulate firmware startup, UART and calibration
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -Itests/fakes -Isrc src/main.cpp tests/firmware_test.cpp -o /tmp/firmware_test
+          /tmp/firmware_test
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
