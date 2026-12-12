@@ -1,5 +1,7 @@
 # xiaomi-humidifier-water-sensor-digispark
 
+**Fork development branch:** experimental stability fixes and hardware validation for CJXJSQ04ZM. See [firmware stability](docs/firmware-stability.md) and [electrode protection](docs/electrode-protection.md). The upstream instructions below may describe a different hardware revision. No hardware qualification yet.
+
 
 Fixing the Xiaomi SmartMi Evaporative Humidifier (v1 and v2) water level. 
 If your humidifier always shows 100% or 0%, the microcontroller measuring the water level is busted (happens very often).
