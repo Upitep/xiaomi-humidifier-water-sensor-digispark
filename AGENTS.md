@@ -1,0 +1,26 @@
+# Agent instructions
+
+## Scope
+This fork adapts the upstream Digispark water-level sensor firmware to a Smartmi Evaporative Humidifier 2 CJXJSQ04ZM with a digital display and separate XG221013K sensor module. Hardware compatibility and repaired-device behavior are not yet verified. Keep upstream master intact until reviewed and tested.
+
+## Hardware
+- Blue MicroUSB Digispark ATtiny85 clone, Micronucleus 1.6; PlatformIO environment `digispark-tiny`.
+- P0: capacitive sender; P2: TP sensor input; measured 1002–1003 kOhm resistor between P0 and P2.
+- P1: TX-only UART, 9600 baud, to original connector pin 3. Pin 1 is expected +5 V (verify before power-on), pin 2 GND. Pins 4/5 unused by replacement; isolate old electronics.
+- P3: active-low calibration input sampled at startup. White service loop to GND, cut after successful initial calibration with power disconnected; reconnect for subsequent calibration. Never connect USB and humidifier supply simultaneously.
+- Retain original connector and electrode contacts; plan to remove U1, R3/R4/R5 and isolate TP. Verify all isolation and supply voltage before power-on. Ground jumper from connector pin 2 to ground electrode, separate ground wire to Digispark.
+- Wire colors: red +5 V, gray ground, yellow UART, green TP, white calibration loop. AWG24; short TP lead without mechanical strain.
+- Passive sensor measured about 1 nF empty, up to 60 nF near full and apparent 146 nF when water bridges probes; the last reading is not a reliable pure capacitance value.
+
+## Firmware constraints
+- Preserve the 43-byte UART packet, water-level byte 11, XOR checksum byte 42 and 9600 baud unless evidence supports a change.
+- Existing `SAMPLES_NUMBER=1000` truncates to 232 in the uint8_t CapacitiveSensor API. Make 232 explicit to preserve existing behavior.
+- Fix calibration error checking per sample, reject invalid calibration ranges and EEPROM values, use INPUT_PULLUP on P3. Avoid arithmetic overflow and division by zero.
+- Timeout (-2) is not uniquely proof of full water level; retain legacy behavior for initial compatibility only, document the risk and investigate with real measurements before changing full-detection policy. Do not claim dry-run protection until tested on hardware.
+- Original EEPROM uses three 32-bit values at offsets 0, 4, 8. Keep format compatible where possible.
+- Original build reported 4076/6012 bytes flash and 130/512 bytes static RAM. Verify new AVR build and host tests; distinguish host tests from hardware tests.
+
+## Hardware acceptance
+Calibrate with fully assembled lower tank and drum, water just below sensor holes, then slowly fill via normal inlet using premeasured volumes. Do not overfill. Confirm display behavior, monotonic level, empty-tank stop, restart persistence and recovery from faults before final potting. Protect electronics from water, do not handle powered exposed circuitry. Repeat calibration after coating cures. Keep service loop accessible.
+
+Do not change wiring or calibrate on assumptions about the display variant. Record measured data and unresolved questions in the repository.
