@@ -30,3 +30,9 @@ The missing-level display in Mi Home remains an open presentation/protocol quest
 Physical detachment detection, actual sensor calibration, input protection, and fail-safe behavior remain unverified. Keep firmware changes for sensor classification separate from the protocol emulator. Do not remove the powered upper block or use fixed-level diagnostic firmware unattended.
 
 CI for this diagnostic firmware: [run 49171197751](https://github.com/Upitep/xiaomi-humidifier-water-sensor-digispark/actions/runs/49171197751), completed successfully.
+
+## Comparison with original controller
+
+The owner subsequently reconnected the original XG221013K controller without the sensor electrodes connected (the TP trace had previously been cut). The display showed a flashing white tank icon and Mi Home reported 105%, matching the Digispark code-127 test on those two observable outputs. The original controller was previously faulty, the trace has not been restored, and no original UART capture or additional fan/notification observations were reported in this comparison. Therefore this is strong evidence for equivalent open-input presentation on this particular unit, not proof of the complete factory algorithm or all revisions.
+
+The independent [python-miio CA4 source](https://python-miio.readthedocs.io/en/latest/_modules/miio/integrations/zhimi/humidifier/airhumidifier_miot.html) includes a sample successful MIoT response with water_level=127 and separately converts raw levels above 125 to None for its own consumers. This is not official Mi Home plugin code. The exact installed Mi Home plugin version/source has not been inspected. No confirmed need to emulate a dash or alter UART fields remains. Treat 105% in detached state as matching the observed original controller; prioritize physical sensor classification and protection. Do not repair the TP trace or perform additional destructive changes merely to investigate the UI.
