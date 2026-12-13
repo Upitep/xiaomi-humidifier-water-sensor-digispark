@@ -27,3 +27,6 @@ Do not change wiring or calibrate on assumptions about the display variant. Reco
 
 ## Tank removal / input protection
 Owner previously removed the powered upper assembly to wash/refill the tank. The upstream author's repair report associates this with failures. Do not assume the stock separation indication survives the modification. See `docs/electrode-protection.md` for a proposed series 1 kOhm TP resistor (not yet validated) and the safety limitations. Unplug before removing the upper assembly until hardware protection and behavior are qualified.
+
+## UART diagnostics branch
+The `feature/uart-protocol-diagnostics` branch adds a one-shot binary UART generator (`digispark-tiny-uart-test`), separate from production and text debug firmware. See `docs/uart-protocol-diagnostics.ru.md`. It must never be treated as a water sensor or used unattended. Do not invent unknown packet fields or infer physical tank detection from serial silence alone.
