@@ -3,6 +3,8 @@
 #include "uart_diagnostic.h"
 #ifdef UART_CODE_SCAN
 #include "uart_code_scan.h"
+#elif defined(UART_DETACHED_TEST)
+#include "uart_detached_test.h"
 #endif
 
 using namespace uart_diagnostic;
@@ -26,6 +28,10 @@ void loop() {
     if (elapsed >= uart_code_scan::END_MS)
         sequenceFinished = true;
     const Phase phase = {true, uart_code_scan::codeAt(sequenceFinished ? uart_code_scan::END_MS : elapsed)};
+#elif defined(UART_DETACHED_TEST)
+    if (elapsed >= uart_detached_test::END_MS)
+        sequenceFinished = true;
+    const Phase phase = uart_detached_test::phaseAt(sequenceFinished ? uart_detached_test::END_MS : elapsed);
 #else
     if (elapsed >= END_MS)
         sequenceFinished = true;
