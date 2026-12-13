@@ -30,3 +30,6 @@ Owner previously removed the powered upper assembly to wash/refill the tank. The
 
 ## UART diagnostics branch
 The `feature/uart-protocol-diagnostics` branch adds a one-shot binary UART generator (`digispark-tiny-uart-test`), separate from production and text debug firmware. See `docs/uart-protocol-diagnostics.ru.md`. It must never be treated as a water sensor or used unattended. Do not invent unknown packet fields or infer physical tank detection from serial silence alone.
+
+## High impedance sensing branch
+UART investigation closed on the owner's unit: 0–120 for level, 125 overflow, 127 detached (matching stock open-input 105% and flashing tank). See docs/uart-detached-test-results.md. New experimental branch provides standalone high-impedance RC probe, P0 drives through 1 MOhm, P2 stays input without pull-up. See docs/rc-probe.ru.md. Never connect this USB HID diagnostic to the humidifier harness or powered equipment. No thresholds, production algorithm, EEPROM changes or hardware protection claims before measured distributions. Keep master and fix/firmware-stability unchanged.
