@@ -1,6 +1,9 @@
 #include <Arduino.h>
 #include <SendOnlySoftwareSerial.h>
 #include "uart_diagnostic.h"
+#ifdef UART_CODE_SCAN
+#include "uart_code_scan.h"
+#endif
 
 using namespace uart_diagnostic;
 
@@ -19,9 +22,15 @@ void setup() {
 
 void loop() {
     const uint32_t elapsed = static_cast<uint32_t>(millis()) - startedAt;
+#ifdef UART_CODE_SCAN
+    if (elapsed >= uart_code_scan::END_MS)
+        sequenceFinished = true;
+    const Phase phase = {true, uart_code_scan::codeAt(sequenceFinished ? uart_code_scan::END_MS : elapsed)};
+#else
     if (elapsed >= END_MS)
         sequenceFinished = true;
     const Phase phase = phaseAt(sequenceFinished ? END_MS : elapsed);
+#endif
     if (phase.transmit) {
         setLevel(packet, phase.level);
         uart.write(packet, sizeof(packet));

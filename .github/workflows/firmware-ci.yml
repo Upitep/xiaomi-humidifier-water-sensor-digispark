@@ -31,13 +31,17 @@ jobs:
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -Isrc tests/uart_diagnostic_test.cpp -o /tmp/uart_diagnostic_test
           /tmp/uart_diagnostic_test
+      - name: Test UART code scan boundaries
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -Isrc tests/uart_code_scan_test.cpp -o /tmp/uart_code_scan_test
+          /tmp/uart_code_scan_test
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install PlatformIO
         run: python -m pip install platformio==6.1.18
       - name: Build production and diagnostic firmware
-        run: pio run -e digispark-tiny -e digispark-tiny-debug -e digispark-tiny-uart-test
+        run: pio run -e digispark-tiny -e digispark-tiny-debug -e digispark-tiny-uart-test -e digispark-tiny-uart-scan
       - name: Upload production firmware
         uses: actions/upload-artifact@v4
         with:
@@ -56,4 +60,11 @@ jobs:
         with:
           name: digispark-tiny-uart-test-NOT-FOR-NORMAL-USE
           path: .pio/build/digispark-tiny-uart-test/firmware.hex
+          if-no-files-found: error
+
+      - name: Upload UART code scan generator
+        uses: actions/upload-artifact@v4
+        with:
+          name: digispark-tiny-uart-scan-NOT-FOR-NORMAL-USE
+          path: .pio/build/digispark-tiny-uart-scan/firmware.hex
           if-no-files-found: error
